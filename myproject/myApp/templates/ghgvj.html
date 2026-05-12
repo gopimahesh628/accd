@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .tagline { background-color: #e9f5ec; color: #2e7d32; text-align: center; padding: 10px; font-size: 1.2rem; font-weight: 500; }
+    .navbar-custom { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .search-input { width: 100%; max-width: 400px; }
+    .nav-item { margin-right: 10px; }
+    .card-img-top { height: 200px; object-fit: cover; }
+    .card-body { text-align: center; }
+    .footer-link { color: #ffffff; text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+    .form-control, .form-select { margin-bottom: 15px; }
+    .rating { color: gold; font-size: 1.2rem; }
+    .form-section { background-color: #f8f9fa; padding: 40px; border-radius: 8px; margin-top: 30px; }
+    .sell-page-form, .swap-form, .swap-listings { margin-top: 40px; }
+    .section { display: none; }
+    .section.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Tagline -->
+  <div class="tag line">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <P>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom px-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="#" onclick="showSection('home')">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('buy')">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('sell')">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('swap')">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('donate')">Donate</a></li>
+        </ul>
+        <form class="d-flex me-2" role="search">
+          <input class="form-control search-input" type="search" placeholder="Search..." aria-label="Search">
+        </form>
+        <a class="btn btn-outline-success" href="#">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sections -->
+  <div id="home" class="container section active">
+    <h2 class="text-center my-4 text-success">Welcome to Accd Bazaar</h2>
+    <p class="text-center">Explore, Sell, Swap, and Donate with ease.</p>
+  </div>
+
+  <div class="container section" id="buy">
+    <h2 class="text-center mb-4 text-success">Explore Categories</h2>
+    <div class="row text-center">
+      <div class="col-md-3 mb-4"><div class="card shadow-sm"><img src="electronics.jpg" class="card-img-top"><div class="card-body"><h5>Electronics</h5></div></div></div>
+      <div class="col-md-3 mb-4"><div class="card shadow-sm"><img src="furniture.jpg" class="card-img-top"><div class="card-body"><h5>Furniture</h5></div></div></div>
+      <div class="col-md-3 mb-4"><div class="card shadow-sm"><img src="clothing.jpg" class="card-img-top"><div class="card-body"><h5>Clothing</h5></div></div></div>
+      <div class="col-md-3 mb-4"><div class="card shadow-sm"><img src="books.jpg" class="card-img-top"><div class="card-body"><h5>Books</h5></div></div></div>
+    </div>
+  </div>
+
+  <div class="container sell-page-form section" id="sell">
+    <h3 class="text-center text-success">Sell Your Item</h3>
+    <form><input type="text" class="form-control" placeholder="Item Name" required />
+      <select class="form-select" required><option>Select Category</option><option>Electronics</option><option>Furniture</option><option>Clothing</option><option>Books</option></select>
+      <input type="number" class="form-control" placeholder="Price ($)" required />
+      <textarea class="form-control" placeholder="Description" required></textarea>
+      <select class="form-select" required><option>Condition</option><option>New</option><option>Used</option><option>Refurbished</option></select>
+      <input type="file" class="form-control" accept="image/*" required />
+      <input type="text" class="form-control" placeholder="Location" required />
+      <input type="tel" class="form-control" placeholder="Contact Number" required />
+      <div class="text-center"><button type="submit" class="btn btn-outline-success">Submit</button></div>
+    </form>
+  </div>
+
+  <div class="container form-section section" id="donate">
+    <h3 class="text-center text-success">Donate an Item</h3>
+    <form>
+      <input type="text" class="form-control" placeholder="Item Name" required />
+      <select class="form-select" required><option>Select Category</option><option>Clothing</option><option>Books</option><option>Electronics</option><option>Furniture</option></select>
+      <input type="file" class="form-control" required />
+      <textarea class="form-control" placeholder="Drop-off Address" rows="3" required></textarea>
+      <input type="date" class="form-control" id="dropDate" required />
+      <div class="text-center"><button type="submit" class="btn btn-success">Donate</button></div>
+    </form>
+  </div>
+
+  <div class="container swap-form section" id="swap">
+    <h3 class="text-success text-center mb-4">Propose a Swap</h3>
+    <form>
+      <input type="text" class="form-control" placeholder="Your Item Name" required />
+      <input type="text" class="form-control" placeholder="Looking to Swap For..." required />
+      <textarea class="form-control" placeholder="Item Description" rows="3" required></textarea>
+      <select class="form-select" required><option>Condition</option><option>New</option><option>Used</option><option>Refurbished</option></select>
+      <input type="file" class="form-control" accept="image/*" required />
+      <input type="text" class="form-control" placeholder="Location" required />
+      <input type="tel" class="form-control" placeholder="Contact Number" required />
+      <div class="text-center"><button type="submit" class="btn btn-outline-success">Submit</button></div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white pt-5 pb-3 mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Buy, sell, swap, and donate pre-owned goods. Make a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

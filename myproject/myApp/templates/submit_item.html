@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Item Submitted</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    .welcome-banner {
+    background-color: #e9f5ec;
+    color: #2e7d32;
+    text-align: center;
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    }
+
+</style>
+</head>
+<body>
+    <div class="welcome-banner">
+        <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+        <p>Your local marketplace for pre-owned goods.</p>
+        <P>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+    </div>
+    <div class="container mt-5">
+        <h2 class="text-success">Your item has been submitted successfully!</h2>
+        <a href="{% url 'sell' %}" class="btn btn-outline-success mt-3">Back to Sell Page</a>
+    </div>
+    <div class="container mt-5">
+    <h3 class="text-center mb-4 text-success">Your Posted Products</h3>
+    <div class="row">
+      <!-- Product 1 -->
+    <div class="col-md-3">
+        <div class="card">
+          <img src="electronics.jpg" class="card-img-top" alt="Electronics">
+          <div class="card-body">
+            <h5 class="card-title">Smartphone</h5>
+            <p class="price">$500</p>
+            <div class="product-info">
+              <p><strong>Location:</strong> Nearby</p>
+              <p><strong>Condition:</strong> Used</p>
+              <p><strong>Seller Contact:</strong> 123-456-7890</p>
+              <div class="product-actions">
+                <a href="#" class="btn btn-outline-success">View Details</a>
+                <a href="#" class="btn btn-outline-success">Edit Listing</a>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+    </div>
+    </div>
+    <nav aria-label="Page navigation example" class="mt-4">
+        <ul class="pagination justify-content-center">
+        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+        </ul>
+    </nav>
+    <br>
+
+        <footer class="bg-dark text-white pt-5 pb-3">
+            <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                <h5>About Accd Bazaar</h5>
+                <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+                </div>
+                <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="footer-link">Privacy Policy</a></li>
+                    <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+                    <li><a href="#" class="footer-link">Help / FAQ</a></li>
+                    <li><a href="#" class="footer-link">Contact Us</a></li>
+                </ul>
+                </div>
+                <div class="col-md-4">
+                <h5>Follow Us</h5>
+                <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="text-center pt-3">
+                <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+            </div>
+            </div>
+        </footer>
+</body>
+</html>

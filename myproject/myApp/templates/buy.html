@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy Products - Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .product-card { margin-bottom: 20px; cursor: pointer; }
+    .product-card img { height: 200px; object-fit: cover; }
+    .price { color: #2e7d32; font-weight: bold; }
+    .product-info { font-size: 0.9rem; }
+    .card-body { text-align: center; }
+    .filter-section { margin-bottom: 30px; }
+    .tagline {
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .btn-message { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="tagline">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="#">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold text-success" href="{% url 'buy' %}">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'sell' %}">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'swap' %}">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donate' %}">Donate</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}">🛒 Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'account' %}">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Search Bar -->
+  <div class="container mt-4">
+    <form method="get" class="mb-4">
+      <div class="input-group">
+        <input type="text" class="form-control" name="q" placeholder="Search by name, tags, or description" value="{{ search_query|default:'' }}">
+        <button class="btn btn-success" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filter Section -->
+  <form method="get" class="container filter-section mb-4">
+    <h3 class="text-center text-success">Filter by</h3>
+    <div class="row">
+      <div class="col-md-4">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" name="category" class="form-select">
+          <option value="">All Categories</option>
+          <option value="electronics" {% if request.GET.category == "electronics" %}selected{% endif %}>Electronics</option>
+          <option value="furniture" {% if request.GET.category == "furniture" %}selected{% endif %}>Furniture</option>
+          <option value="clothing" {% if request.GET.category == "clothing" %}selected{% endif %}>Clothing</option>
+          <option value="books" {% if request.GET.category == "books" %}selected{% endif %}>Books</option>
+          <option value="toys" {% if request.GET.category == "toys" %}selected{% endif %}>Toys</option>
+          <option value="others" {% if request.GET.category == "others" %}selected{% endif %}>Others</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="price_max" class="form-label">Max Price</label>
+        <input type="number" class="form-control" id="price_max" name="price_max" min="0" value="{{ request.GET.price_max }}">
+      </div>
+      <div class="col-md-4">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="location" placeholder="Enter location" value="{{ request.GET.location }}">
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <button type="submit" class="btn btn-outline-success">Apply Filters</button>
+      <a href="{% url 'buy' %}" class="btn btn-outline-secondary ms-2">Clear</a>
+    </div>
+  </form>
+
+  <!-- Product Listings -->
+  <br>
+  <div class="container">
+    <h3 class="text-center mb-4 text-success">Available Products</h3>
+    <div class="row">
+      {% for product in products %}
+        <div class="col-md-3 mb-4">
+          <!-- Card triggers modal -->
+          <div class="card product-card" data-bs-toggle="modal" data-bs-target="#productDetailModal{{ product.id }}">
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ product.name }}</h5>
+              <p class="price">₹{{ product.price }}</p>
+              <div class="product-info">
+                <p><strong>Location:</strong> {{ product.location }}</p>
+                <p><strong>Condition:</strong> {{ product.condition }}</p>
+                <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+              </div>
+            </div>
+          </div>
+          <!-- Product Details Modal -->
+          <div class="modal fade" id="productDetailModal{{ product.id }}" tabindex="-1" aria-labelledby="productDetailModalLabel{{ product.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content" style="border-radius: 1rem;">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="productDetailModalLabel{{ product.id }}">{{ product.name }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <img src="{{ product.image.url }}" class="img-fluid mb-3" alt="{{ product.name }}">
+                  <p class="price">₹{{ product.price }}</p>
+                  <p><strong>Description:</strong> {{ product.description }}</p>
+                  <p><strong>Location:</strong> {{ product.location }}</p>
+                  <p><strong>Condition:</strong> {{ product.condition }}</p>
+                  <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+                </div>
+                <div class="modal-footer">
+                  <form action="{% url 'add_to_cart' product.id %}" method="post" class="me-auto">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success">Add to Cart</button>
+                  </form>
+                  <!-- <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#messageModal{{ product.id }}" data-bs-dismiss="modal">
+                    Message Seller
+                  </button> -->
+                    <a
+                      class="btn btn-success"
+                      target="_blank"
+                      href="https://wa.me/{{ product.contact|default:'' }}?text={{ 'Hi, I am interested in your product: '|add:product.name|urlencode }}"
+                      title="Chat on WhatsApp"
+                    >
+                      <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Message Modal -->
+          <div class="modal fade" id="messageModal{{ product.id }}" tabindex="-1" aria-labelledby="messageModalLabel{{ product.id }}" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <form action="{% url 'message_seller' product.id %}" method="post">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="messageModalLabel{{ product.id }}">Message Seller: {{ product.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label for="messageText{{ product.id }}" class="form-label">Your Message</label>
+                      <textarea class="form-control" id="messageText{{ product.id }}" name="message" rows="3" required></textarea>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">No products available.</p>
+      {% endfor %}
+    </div>
+    <!-- Pagination controls -->
+    {% if products.paginator.num_pages > 1 %}
+    <nav aria-label="Product page navigation">
+      <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ products.previous_page_number }}" aria-label="Previous">&laquo;</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+        {% for num in products.paginator.page_range %}
+          <li class="page-item {% if products.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if products.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ products.next_page_number }}" aria-label="Next">&raquo;</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+
+  <footer class="bg-dark text-white pt-5 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>  
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swap Items - Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    .swap-form, .swap-listings { margin-top: 40px; }
+    .form-control, .form-select { margin-bottom: 15px; }
+    .card img { height: 200px; object-fit: cover; }
+    .card-body { text-align: center; }
+    .tagline{
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .chat-window {
+      background: #f8f9fa;
+      border-radius: 8px;
+      max-height: 300px;
+      min-height: 120px;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .chat-message { margin-bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; }
+    .chat-message.me { align-items: flex-end; }
+    .chat-bubble {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 18px;
+      max-width: 75%;
+      word-break: break-word;
+    }
+    .chat-message.me .chat-bubble {
+      background: #2e7d32;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-message.other .chat-bubble {
+      background: #e9f5ec;
+      color: #1b5e20;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-meta {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tagline">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'buy' %}">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'sell' %}">Sell</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold text-success" href="{% url 'swap' %}">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donate' %}">Donate</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}">🛒Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'account' %}">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Swap Submission Form -->
+  <div class="container swap-form">
+    <h3 class="text-success text-center mb-4">Propose a Swap</h3>
+    <form action="{% url 'swap' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="text" class="form-control" name="yourItem" placeholder="Your Item Name" required />
+      <input type="text" class="form-control" name="desiredItem" placeholder="Looking to Swap For..." required />
+      <textarea class="form-control" name="description" placeholder="Item Description" rows="3" required></textarea>
+      <select class="form-select" name="condition" required>
+        <option selected disabled>Condition of Your Item</option>
+        <option value="new">New</option>
+        <option value="used">Used</option>
+        <option value="refurbished">Refurbished</option>
+      </select>
+      <input type="file" class="form-control" name="image" accept="image/*" required />
+      <input type="text" class="form-control" name="location" placeholder="Your Location" required />
+      <input type="tel" class="form-control" name="contact" placeholder="Your Contact Number" required />
+      <div class="mb-3">
+        <label for="tags" class="form-label">Tags <span class="text-muted">(comma separated)</span></label>
+        <input type="text" class="form-control" id="tags" name="tags" placeholder="e.g. laptop, gaming, fast">
+      </div>
+      <div class="text-center">
+        <button type="submit" class="btn btn-outline-success">Submit Swap Offer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="container mt-4">
+    <form method="get" class="mb-4">
+      <div class="input-group">
+        <input type="text" class="form-control" name="q" placeholder="Search by name, tags, or description" value="{{ search_query|default:'' }}">
+        <button class="btn btn-success" type="submit" style="height: 39px;">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Available Swap Offers -->
+  <div class="container swap-listings">
+    <h4 class="text-success text-center mb-4 mt-5">Available Swap Offers</h4>
+    <div class="row">
+      {% for offer in swap_offers %}
+        <div class="col-md-4 mb-4">
+          <div class="card">
+            <img src="{{ offer.image.url }}" class="card-img-top" alt="{{ offer.your_item }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ offer.your_item }}</h5>
+              <p><strong>Condition:</strong> {{ offer.condition|title }}</p>
+              <p><strong>Wants:</strong> {{ offer.desired_item }}</p>
+              <p><strong>Location:</strong> {{ offer.location }}</p>
+              <p><strong>Contact:</strong> {{ offer.contact }}</p>
+              <a href="https://wa.me/{{ offer.contact|cut:' '|add:'?text=Hi, I am interested in your swap offer for ' }}{{ offer.your_item|urlencode }}" target="_blank" class="btn btn-outline-success">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+              </a>
+              <!-- <a href="{% url 'account' %}?swap_chat={{ offer.id }}#swap-messages-section" class="btn btn-outline-primary">
+                <i class="fas fa-comments"></i> Message Seller
+              </a> -->
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">No swap offers yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- My Swap Offers Section -->
+  <div class="container swap-listings">
+    <h4 class="text-primary text-center mb-4 mt-5">My Swap Offers</h4>
+    <div class="row">
+      {% for offer in my_swap_offers %}
+        <div class="col-md-4 mb-4">
+          <div class="card border-success">
+            <img src="{{ offer.image.url }}" class="card-img-top" alt="{{ offer.your_item }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ offer.your_item }}</h5>
+              <p><strong>Condition:</strong> {{ offer.condition|title }}</p>
+              <p><strong>Wants:</strong> {{ offer.desired_item }}</p>
+              <p><strong>Location:</strong> {{ offer.location }}</p>
+              <p><strong>Description:</strong> {{ offer.description }}</p>
+              <p><strong>Contact:</strong> {{ offer.contact }}</p>
+              <span class="badge bg-success">My Offer</span>
+              <div class="d-flex justify-content-center gap-2 mt-2">
+                <button type="button" class="btn btn-outline-success btn-sm edit-swap-button"
+                        data-bs-toggle="modal" data-bs-target="#editSwapModal"
+                        data-swap-id="{{ offer.id }}"
+                        data-your-item="{{ offer.your_item }}"
+                        data-desired-item="{{ offer.desired_item }}"
+                        data-description="{{ offer.description }}"
+                        data-condition="{{ offer.condition }}"
+                        data-image-url="{{ offer.image.url }}"
+                        data-location="{{ offer.location }}"
+                        data-contact="{{ offer.contact }}"
+                        data-tags="{{ offer.tags }}">
+                  Edit
+                </button>
+                <form action="{% url 'delete_swap' offer.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete this swap offer?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">You have not posted any swap offers yet.</p>
+      {% endfor %}
+    </div>
+    {% if swap_offers.paginator.num_pages > 1 %}   
+    <nav aria-label="Swap offers page navigation">
+      <ul class="pagination justify-content-center">
+        {% if swap_offers.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ swap_offers.previous_page_number }}" aria-label="Previous">
+              &laquo;
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+        {% for num in swap_offers.paginator.page_range %}
+          <li class="page-item {% if swap_offers.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if swap_offers.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ swap_offers.next_page_number }}" aria-label="Next">
+              &raquo;
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+
+  <!-- Edit Swap Modal -->
+  <div class="modal fade" id="editSwapModal" tabindex="-1" aria-labelledby="editSwapModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editSwapModalLabel">Edit Swap Offer</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editSwapForm" method="post" action="{% url 'swap' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="edit_swap_id" id="editSwapId">
+            <div class="mb-2">
+              <label for="editYourItem" class="form-label">Your Item Name</label>
+              <input type="text" class="form-control" id="editYourItem" name="yourItem" required>
+            </div>
+            <div class="mb-2">
+              <label for="editDesiredItem" class="form-label">Looking to Swap For...</label>
+              <input type="text" class="form-control" id="editDesiredItem" name="desiredItem" required>
+            </div>
+            <div class="mb-2">
+              <label for="editDescription" class="form-label">Item Description</label>
+              <textarea class="form-control" id="editDescription" name="description" rows="2" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label for="editCondition" class="form-label">Condition of Your Item</label>
+              <select class="form-select" id="editCondition" name="condition" required>
+                <option value="new">New</option>
+                <option value="used">Used</option>
+                <option value="refurbished">Refurbished</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="editImage" class="form-label">Upload Item Image</label>
+              <input type="file" class="form-control" id="editImage" name="image" accept="image/*">
+              <img id="currentImage" src="" alt="Current Image" class="img-thumbnail mt-2" style="max-width:100px;">
+            </div>
+            <div class="mb-2">
+              <label for="editLocation" class="form-label">Your Location</label>
+              <input type="text" class="form-control" id="editLocation" name="location" required>
+            </div>
+            <div class="mb-2">
+              <label for="editContact" class="form-label">Your Contact Number</label>
+              <input type="tel" class="form-control" id="editContact" name="contact" required>
+            </div>
+             <div class="mb-2">
+              <label for="editTags" class="form-label">Tags</label>
+              <input type="text" class="form-control" id="editTags" name="tags">
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-success">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <footer class="bg-dark text-white pt-5 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Edit Swap Modal
+    document.addEventListener('DOMContentLoaded', function () {
+      const editSwapModal = document.getElementById('editSwapModal');
+      if (editSwapModal) {
+        editSwapModal.addEventListener('show.bs.modal', function (event) {
+          const button = event.relatedTarget;
+          const swapId = button.getAttribute('data-swap-id');
+          const yourItem = button.getAttribute('data-your-item');
+          const desiredItem = button.getAttribute('data-desired-item');
+          const description = button.getAttribute('data-description');
+          const condition = button.getAttribute('data-condition');
+          const imageUrl = button.getAttribute('data-image-url');
+          const location = button.getAttribute('data-location');
+          const contact = button.getAttribute('data-contact');
+          const tags = button.getAttribute('data-tags');
+
+          document.getElementById('editSwapId').value = swapId;
+          document.getElementById('editYourItem').value = yourItem;
+          document.getElementById('editDesiredItem').value = desiredItem;
+          document.getElementById('editDescription').value = description;
+          document.getElementById('editCondition').value = condition;
+          document.getElementById('editLocation').value = location;
+          document.getElementById('editContact').value = contact;
+          document.getElementById('editTags').value = tags;
+          document.getElementById('currentImage').src = imageUrl;
+
+          document.querySelector(`#editCondition option[value="${condition}"]`).selected = true;
+        });
+      }
+    });
+  </script>
+</body>
+</html>

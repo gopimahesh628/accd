@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Donate - Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    .tagline {
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .donation-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .donation-link {
+      color: #2e7d32;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="tagline">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="home.html">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto"></ul>
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="home.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="buy.html">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="sell.html">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="swap.html">Swap</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold text-success" href="#">Donate</a></li>
+          <li class="nav-item"><a class="nav-link" href="cart.html">🛒Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="account.html">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <h3 class="text-success text-center mb-4">Donation</h3>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="donationName" class="form-label">Item Name</label>
+          <input type="text" class="form-control" id="donationName" name="donationName" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="donationCategory" class="form-label">Category</label>
+          <select class="form-select" id="donationCategory" name="donationCategory" required>
+            <option value="">Select</option>
+            <option>Clothing</option>
+            <option>Electronics</option>
+            <option>Books</option>
+            <option>Furniture</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="donationDate" class="form-label">Upload Date</label>
+          <input type="date" class="form-control" id="donationDate" name="donationDate" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Drop-Off or Pickup Option</label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="deliveryOption" id="dropOption" value="drop" required>
+            <label class="form-check-label" for="dropOption">
+              I would like to drop off the item myself (Details will be shared on whatsapp)
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="deliveryOption" id="pickupOption" value="pickup" required>
+            <label class="form-check-label" for="pickupOption">
+              I would like to wait for pickup (Details will be shared on whatsapp)
+            </label>
+          </div>
+          <label for="dropOffDate" class="form-label mt-3">Drop-Off (Max 15 Days)</label>
+          <input type="date" class="form-control" id="dropOffDate" name="dropOffDate">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="donationDescription" class="form-label">Description</label>
+        <textarea class="form-control" id="donationDescription" name="donationDescription" rows="3"></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="donationImage" class="form-label">Image</label>
+        <input type="file" class="form-control" id="donationImage" name="donationImage" accept="image/*">
+      </div>
+      <button type="submit" class="btn btn-success">Submit Donation</button>
+    </form>
+  </div>
+
+  <!-- My Donations Section -->
+  <div class="container mt-5">
+    <h4 class="text-primary text-center mb-4">My Donations</h4>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead class="table-success">
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Upload Date</th>
+            <th>Drop-Off date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for donation in my_donations %}
+          <tr>
+            <td>
+              <span class="donation-link" data-bs-toggle="modal" data-bs-target="#donationDetailModal{{ donation.id }}">
+                {{ donation.donationName }}
+              </span>
+            </td>
+            <td>{{ donation.donationCategory }}</td>
+            <td>{{ donation.donationDate }}</td>
+            <td>{{ donation.dropOffDate }}</td>
+            <td class="donation-actions">
+              <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal"
+                data-bs-target="#editDonationModal"
+                data-donation-id="{{ donation.id }}"
+                data-donation-name="{{ donation.donationName }}"
+                data-donation-category="{{ donation.donationCategory }}"
+                data-donation-date="{{ donation.donationDate }}"
+                data-dropoff-date="{{ donation.dropOffDate }}"
+                data-description="{{ donation.donationDescription }}"
+                data-image-url="{% if donation.donationImage %}{{ donation.donationImage.url }}{% endif %}">
+                Edit
+              </button>
+              <form action="{% url 'delete_donation' donation.id %}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this donation?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          <!-- Donation Details Modal -->
+          <div class="modal fade" id="donationDetailModal{{ donation.id }}" tabindex="-1" aria-labelledby="donationDetailModalLabel{{ donation.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content" style="border-radius: 1rem;">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="donationDetailModalLabel{{ donation.id }}">{{ donation.donationName }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  {% if donation.donationImage %}
+                    <img src="{{ donation.donationImage.url }}" class="img-fluid mb-3" alt="{{ donation.donationName }}">
+                  {% endif %}
+                  <p><strong>Category:</strong> {{ donation.donationCategory }}</p>
+                  <p><strong>Upload Date:</strong> {{ donation.donationDate }}</p>
+                  <p><strong>Drop-Off Date:</strong> {{ donation.dropOffDate }}</p>
+                  <p><strong>Description:</strong> {{ donation.donationDescription }}</p>
+                </div>
+                <div class="modal-footer">
+                  <form action="{% url 'delete_donation' donation.id %}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this donation?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-auto">Delete</button>
+                  </form>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center">You have not posted any donations yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Donation Modal -->
+  <div class="modal fade" id="editDonationModal" tabindex="-1" aria-labelledby="editDonationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editDonationModalLabel">Edit Donation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editDonationForm" method="post" action="{% url 'donate' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="edit_donation_id" id="editDonationId">
+            <div class="mb-2">
+              <label for="editDonationName" class="form-label">Item Name</label>
+              <input type="text" class="form-control" id="editDonationName" name="donationName" required>
+            </div>
+            <div class="mb-2">
+              <label for="editDonationCategory" class="form-label">Category</label>
+              <select class="form-select" id="editDonationCategory" name="donationCategory" required>
+                <option>Clothing</option>
+                <option>Electronics</option>
+                <option>Books</option>
+                <option>Furniture</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="editDonationDate" class="form-label">Upload Date</label>
+              <input type="date" class="form-control" id="editDonationDate" name="donationDate" required>
+            </div>
+            <div class="mb-2">
+              <label for="editDropOffDate" class="form-label">Drop-Off Date</label>
+              <input type="date" class="form-control" id="editDropOffDate" name="dropOffDate">
+            </div>
+            <div class="mb-2">
+              <label for="editDonationDescription" class="form-label">Description</label>
+              <textarea class="form-control" id="editDonationDescription" name="donationDescription" rows="2"></textarea>
+            </div>
+            <div class="mb-2">
+              <label for="editDonationImage" class="form-label">Image</label>
+              <input type="file" class="form-control" id="editDonationImage" name="donationImage" accept="image/*">
+              <img id="currentDonationImage" src="" alt="Current Image" class="img-thumbnail mt-2" style="max-width:100px;">
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-success">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-white pt-5 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const editDonationModal = document.getElementById('editDonationModal');
+      editDonationModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const donationId = button.getAttribute('data-donation-id');
+        const donationName = button.getAttribute('data-donation-name');
+        const donationCategory = button.getAttribute('data-donation-category');
+        const donationDate = button.getAttribute('data-donation-date');
+        const dropOffDate = button.getAttribute('data-dropoff-date');
+        const description = button.getAttribute('data-description');
+        const imageUrl = button.getAttribute('data-image-url');
+
+        document.getElementById('editDonationId').value = donationId;
+        document.getElementById('editDonationName').value = donationName;
+        document.getElementById('editDonationCategory').value = donationCategory;
+        document.getElementById('editDonationDate').value = donationDate;
+        document.getElementById('editDropOffDate').value = dropOffDate;
+        document.getElementById('editDonationDescription').value = description;
+        document.getElementById('currentDonationImage').src = imageUrl || '';
+
+        // Set the selected option for category
+        const categorySelect = document.getElementById('editDonationCategory');
+        for (let i = 0; i < categorySelect.options.length; i++) {
+          if (categorySelect.options[i].value === donationCategory) {
+            categorySelect.selectedIndex = i;
+            break;
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

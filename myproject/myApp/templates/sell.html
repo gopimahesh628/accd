@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell Products - Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    .sell-page-form { margin-top: 30px; }
+    .sell-page-form .form-control { margin-bottom: 15px; }
+    .product-card { margin-bottom: 20px; cursor: pointer; }
+    .product-card img { height: 200px; object-fit: cover; }
+    .price { color: #2e7d32; font-weight: bold; }
+    .rating { color: gold; }
+    .card-body { text-align: center; }
+    .product-actions { margin-top: 10px; }
+    .tagline {
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="tagline">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'buy' %}">Buy</a></li>
+          <li class="nav-item"><a class="nav-link active fw-semibold text-success" href="{% url 'sell' %}">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'swap' %}">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donate' %}">Donate</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}">🛒Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'account' %}">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sell Item Form -->
+  <div class="container sell-page-form">
+    <h3 class="text-center text-success">Sell Your Item</h3>
+    <form action="{% url 'sell' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="itemName" class="form-label">Item Name</label>
+        <input type="text" class="form-control" id="itemName" name="itemName" required>
+      </div>
+      <div class="mb-3">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" class="form-select" name="category" required>
+          <option value="electronics">Electronics</option>
+          <option value="furniture">Furniture</option>
+          <option value="clothing">Clothing</option>
+          <option value="books">Books</option>
+          <option value="toys">Toys</option>
+          <option value="others">Others</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="price" class="form-label">Price (₹)</label>
+        <input type="number" class="form-control" id="price" name="price" required>
+      </div>
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="condition" class="form-label">Condition</label>
+        <select id="condition" class="form-select" name="condition" required>
+          <option value="new">New</option>
+          <option value="used">Used</option>
+          <option value="refurbished">Refurbished</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="itemImage" class="form-label">Upload Item Image</label>
+        <input type="file" class="form-control" id="itemImage" name="itemImage" accept="image/*" required>
+      </div>
+      <div class="mb-3">
+        <label for="location" class="form-label">Location</label>
+        <input type="text" class="form-control" id="location" name="location" placeholder="Enter your location" required>
+      </div>
+      <div class="mb-3">
+        <label for="contact" class="form-label">Contact Number</label>
+        <input type="tel" class="form-control" id="contact" name="contact" placeholder="Enter your contact number" required>
+      </div>
+      <div class="mb-3">
+        <label for="tags" class="form-label">Tags <span class="text-muted">(comma separated)</span></label>
+        <input type="text" class="form-control" id="tags" name="tags" placeholder="e.g. laptop, gaming, fast">
+      </div>
+      <div class="text-center">
+        <button type="submit" class="btn btn-outline-success">Submit Your Item</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Your Posted Products -->
+  <div class="container mt-5">
+    <h3 class="text-center mb-4 text-success">My Posted Products</h3>
+    <div class="row">
+      {% for product in user_products %}
+        <div class="col-md-3 mb-4">
+          <!-- Card triggers modal -->
+          <div class="card product-card" data-bs-toggle="modal" data-bs-target="#productDetailModal{{ product.id }}">
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ product.name }}</h5>
+              <p class="price">₹{{ product.price }}</p>
+              <div class="product-info">
+                <p><strong>Location:</strong> {{ product.location }}</p>
+                <p><strong>Condition:</strong> {{ product.condition }}</p>
+                <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+              </div>
+              <div class="product-actions d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-success btn-sm edit-product-button"
+                        data-bs-toggle="modal" data-bs-target="#editProductModal"
+                        data-product-id="{{ product.id }}"
+                        data-item-name="{{ product.name }}"
+                        data-category="{{ product.category }}"
+                        data-price="{{ product.price }}"
+                        data-description="{{ product.description }}"
+                        data-condition="{{ product.condition }}"
+                        data-image-url="{{ product.image.url }}"
+                        data-location="{{ product.location }}"
+                        data-contact="{{ product.contact }}"
+                        data-tags="{{ product.tags }}">
+                  Edit
+                </button>
+                <form action="{% url 'delete_product' product.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <!-- Product Details Modal -->
+          <div class="modal fade" id="productDetailModal{{ product.id }}" tabindex="-1" aria-labelledby="productDetailModalLabel{{ product.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content" style="border-radius: 1rem;">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="productDetailModalLabel{{ product.id }}">{{ product.name }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <img src="{{ product.image.url }}" class="img-fluid mb-3" alt="{{ product.name }}">
+                  <p class="price">₹{{ product.price }}</p>
+                  <p><strong>Description:</strong> {{ product.description }}</p>
+                  <p><strong>Location:</strong> {{ product.location }}</p>
+                  <p><strong>Condition:</strong> {{ product.condition }}</p>
+                  <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+                  <p><strong>Tags:</strong> {{ product.tags }}</p>
+                </div>
+                <div class="modal-footer">
+                  <form action="{% url 'delete_product' product.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-auto">Delete</button>
+                  </form>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">You have not posted any products yet.</p>
+      {% endfor %}
+    </div>
+    {% if user_products.paginator.num_pages > 1 %}
+    <nav aria-label="Sell products page navigation">
+      <ul class="pagination justify-content-center">
+        {% if user_products.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ user_products.previous_page_number }}" aria-label="Previous">
+              &laquo;
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+        {% for num in user_products.paginator.page_range %}
+          <li class="page-item {% if user_products.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if user_products.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ user_products.next_page_number }}" aria-label="Next">
+              &raquo;
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+
+  <!-- Edit Product Modal -->
+  <div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editProductModalLabel">Edit Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editProductForm" method="post" action="{% url 'sell' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="edit_product_id" id="editProductId">
+            <div class="mb-2">
+              <label for="editItemName" class="form-label">Item Name</label>
+              <input type="text" class="form-control" id="editItemName" name="itemName" required>
+            </div>
+            <div class="mb-2">
+              <label for="editCategory" class="form-label">Category</label>
+              <select class="form-select" id="editCategory" name="category" required>
+                <option value="electronics">Electronics</option>
+                <option value="furniture">Furniture</option>
+                <option value="clothing">Clothing</option>
+                <option value="books">Books</option>
+                <option value="toys">Toys</option>
+                <option value="others">Others</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="editPrice" class="form-label">Price (₹)</label>
+              <input type="number" class="form-control" id="editPrice" name="price" required>
+            </div>
+            <div class="mb-2">
+              <label for="editDescription" class="form-label">Description</label>
+              <textarea class="form-control" id="editDescription" name="description" rows="2" required></textarea>
+            </div>
+            <div class="mb-2">
+              <label for="editCondition" class="form-label">Condition</label>
+              <select class="form-select" id="editCondition" name="condition" required>
+                <option value="new">New</option>
+                <option value="used">Used</option>
+                <option value="refurbished">Refurbished</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="editItemImage" class="form-label">Upload Item Image</label>
+              <input type="file" class="form-control" id="editItemImage" name="itemImage" accept="image/*">
+              <img id="currentImage" src="" alt="Current Image" class="img-thumbnail mt-2" style="max-width:100px;">
+            </div>
+            <div class="mb-2">
+              <label for="editLocation" class="form-label">Location</label>
+              <input type="text" class="form-control" id="editLocation" name="location" required>
+            </div>
+            <div class="mb-2">
+              <label for="editContact" class="form-label">Contact Number</label>
+              <input type="tel" class="form-control" id="editContact" name="contact" required>
+            </div>
+            <div class="mb-2">
+              <label for="editTags" class="form-label">Tags</label>
+              <input type="text" class="form-control" id="editTags" name="tags">
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-success">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-white pt-5 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const editProductModal = document.getElementById('editProductModal');
+      editProductModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const productId = button.getAttribute('data-product-id');
+        const itemName = button.getAttribute('data-item-name');
+        const category = button.getAttribute('data-category');
+        const price = button.getAttribute('data-price');
+        const description = button.getAttribute('data-description');
+        const condition = button.getAttribute('data-condition');
+        const imageUrl = button.getAttribute('data-image-url');
+        const location = button.getAttribute('data-location');
+        const contact = button.getAttribute('data-contact');
+        const tags = button.getAttribute('data-tags');
+
+        document.getElementById('editProductId').value = productId;
+        document.getElementById('editItemName').value = itemName;
+        document.getElementById('editCategory').value = category;
+        document.getElementById('editPrice').value = price;
+        document.getElementById('editDescription').value = description;
+        document.getElementById('editCondition').value = condition;
+        document.getElementById('editLocation').value = location;
+        document.getElementById('editContact').value = contact;
+        document.getElementById('editTags').value = tags;
+        document.getElementById('currentImage').src = imageUrl;
+
+        // Set the selected option for category and condition
+        document.querySelector(`#editCategory option[value="${category}"]`).selected = true;
+        document.querySelector(`#editCondition option[value="${condition}"]`).selected = true;
+      });
+    });
+  </script>
+</body>
+</html>

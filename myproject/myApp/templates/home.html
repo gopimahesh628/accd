@@ -1,0 +1,310 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .welcome-banner {
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .card-img-top {
+      height: 200px;
+      object-fit: cover;
+    }
+    .card-body {
+      text-align: center;
+    }
+    .product-card { cursor: pointer; }
+    .price { color: #2e7d32; font-weight: bold; }
+    .product-info { font-size: 0.9rem; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active fw-semibold text-success" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'buy' %}">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'sell' %}">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'swap' %}">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donate' %}">Donate</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'cart' %}">🛒 Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'account' %}">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Search Bar -->
+  <div class="container mt-4">
+    <form method="get" class="mb-4">
+      <div class="input-group">
+        <input type="text" class="form-control" name="q" placeholder="Search by name, tags, or description" value="{{ search_query|default:'' }}">
+        <button class="btn btn-success" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Dashboard Main Content -->
+  <div class="container mt-3">
+    <h3 class="text-center mb-4 text-success">What Would You Like to Browse?</h3>
+    <div class="row text-center">
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '1.png' %}" class="card-img-top" alt="Electronics">
+          <div class="card-body">
+            <h5 class="card-title">Electronics</h5>
+            <a href="{% url 'buy' %}?category=electronics" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '2.png' %}" class="card-img-top" alt="Furniture">
+          <div class="card-body">
+            <h5 class="card-title">Furniture</h5>
+            <a href="{% url 'buy' %}?category=furniture" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '3.jpeg' %}" class="card-img-top" alt="Clothing">
+          <div class="card-body">
+            <h5 class="card-title">Clothing</h5>
+            <a href="{% url 'buy' %}?category=clothing" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '4.jpeg' %}" class="card-img-top" alt="Books">
+          <div class="card-body">
+            <h5 class="card-title">Books</h5>
+            <a href="{% url 'buy' %}?category=books" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '5.jpeg' %}" class="card-img-top" alt="Toys">
+          <div class="card-body">
+            <h5 class="card-title">Toys</h5>
+            <a href="{% url 'buy' %}?category=toys" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <div class="card">
+          <img src="{% static '6.jpeg' %}" class="card-img-top" alt="Others">
+          <div class="card-body">
+            <h5 class="card-title">Others</h5>
+            <a href="{% url 'buy' %}?category=others" class="btn btn-outline-success">Browse</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Listings -->
+  <div class="container">
+    <h3 class="text-center mb-4 text-success">Available Products</h3>
+    <div class="row">
+      {% for product in products %}
+        <div class="col-md-3 mb-4">
+          <!-- Card triggers modal -->
+          <div class="card product-card" data-bs-toggle="modal" data-bs-target="#productDetailModal{{ product.id }}">
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+            <div class="card-body">
+              <h5 class="card-title">{{ product.name }}</h5>
+              <p class="price">₹{{ product.price }}</p>
+              <div class="product-info">
+                <p><strong>Location:</strong> {{ product.location }}</p>
+                <p><strong>Condition:</strong> {{ product.condition }}</p>
+                <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+              </div>
+            </div>
+          </div>
+          <!-- Product Details Modal -->
+          <div class="modal fade" id="productDetailModal{{ product.id }}" tabindex="-1" aria-labelledby="productDetailModalLabel{{ product.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content" style="border-radius: 1rem;">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="productDetailModalLabel{{ product.id }}">{{ product.name }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <img src="{{ product.image.url }}" class="img-fluid mb-3" alt="{{ product.name }}">
+                  <p class="price">₹{{ product.price }}</p>
+                  <p><strong>Description:</strong> {{ product.description }}</p>
+                  <p><strong>Location:</strong> {{ product.location }}</p>
+                  <p><strong>Condition:</strong> {{ product.condition }}</p>
+                  <p><strong>Seller Contact:</strong> {{ product.contact }}</p>
+                </div>
+                <div class="modal-footer">
+                  <form action="{% url 'add_to_cart' product.id %}" method="post" class="me-auto">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success">Add to Cart</button>
+                  </form>
+                  <!-- <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#messageModal{{ product.id }}" data-bs-dismiss="modal">
+                    Message Seller
+                  </button> -->
+                    <a
+                      class="btn btn-success"
+                      target="_blank"
+                      href="https://wa.me/{{ product.contact|default:'' }}?text={{ 'Hi, I am interested in your product: '|add:product.name|urlencode }}"
+                      title="Chat on WhatsApp"
+                    >
+                      <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Message Modal -->
+          <div class="modal fade" id="messageModal{{ product.id }}" tabindex="-1" aria-labelledby="messageModalLabel{{ product.id }}" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <form action="{% url 'message_seller' product.id %}" method="post">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="messageModalLabel{{ product.id }}">Message Seller: {{ product.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label for="messageText{{ product.id }}" class="form-label">Your Message</label>
+                      <textarea class="form-control" id="messageText{{ product.id }}" name="message" rows="3" required></textarea>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">No products available.</p>
+      {% endfor %}
+    </div>
+    <!-- Pagination Controls -->
+    {% if products.paginator.num_pages > 1 %}
+    <nav aria-label="Product page navigation">
+      <ul class="pagination justify-content-center">
+        {% if products.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?q={{ search_query }}&page={{ products.previous_page_number }}" aria-label="Previous">&laquo;</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+        {% endif %}
+        {% for num in products.paginator.page_range %}
+          <li class="page-item {% if products.number == num %}active{% endif %}">
+            <a class="page-link" href="?q={{ search_query }}&page={{ num }}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if products.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?q={{ search_query }}&page={{ products.next_page_number }}" aria-label="Next">&raquo;</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+
+  <!-- Recommended Actions -->
+  <div class="container mt-5">
+    <div class="row text-center">
+      <h4 class="text-center mb-4 text-success">Recommended Actions</h4>
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Post an Item</h5>
+            <p>Share your pre-owned items with the community. Help someone find what they need!</p>
+            <a href="{% url 'sell' %}" class="btn btn-outline-success">Post Item</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Donate</h5>
+            <p>Give your items a new life by donating them to those in need through Accd Bazaar.</p>
+            <a href="{% url 'donate' %}" class="btn btn-outline-success">Donate Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Swap</h5>
+            <p>Exchange your items with others and discover something new for yourself.</p>
+            <a href="{% url 'swap' %}" class="btn btn-outline-success">Swap Items</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white pt-5 pb-3 mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

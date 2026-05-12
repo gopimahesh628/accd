@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Cart - Accd Bazaar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .cart-banner {
+      background-color: #e9f5ec;
+      color: #2e7d32;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .payment-card {
+      max-width: 500px;
+      margin: 2rem auto;
+      border-radius: 1rem;
+      box-shadow: 0 0.5rem 1rem rgba(44, 62, 80, 0.08);
+    }
+    .cart-product-link {
+      color: #2e7d32;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <!-- Banner Section -->
+  <div class="cart-banner">
+    <h2>Welcome to Accd Bazaar, {{ user.first_name|default:user.username }}!</h2>
+    <p>Your local marketplace for pre-owned goods.</p>
+    <p>“One person’s extra is another’s essential — Accd Bazaar makes that connection conscious, local, and impactful.”</p>
+    <h2>Your Shopping Cart 🛒</h2>
+    <p>Review your selected items and proceed to payment.</p>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">Accd Bazaar</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'buy' %}">Buy</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'sell' %}">Sell</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'swap' %}">Swap</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'donate' %}">Donate</a></li>
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold text-success" href="#">🛒 Cart</a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'account' %}">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <!-- Clear Cart Button -->
+    <form method="post" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" name="clear_cart" class="btn btn-warning mb-3">Clear Cart</button>
+    </form>
+
+    <!-- Cart Details Table with Total Amount -->
+    <div class="card shadow mb-4" style="border-radius: 1rem;">
+      <div class="card-header bg-success text-white" style="border-radius: 1rem 1rem 0 0;">
+        <h5 class="mb-0">Cart Details</h5>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Price (₹)</th>
+              <th>Quantity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                <span class="cart-product-link" data-bs-toggle="modal" data-bs-target="#cartProductModal{{ item.product.id }}">
+                  {{ item.product.name }}
+                </span>
+                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              </td>
+              <td>{{ item.product.price }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>
+                <form action="{% url 'remove_from_cart' item.product.id %}" method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+            <!-- Cart Product Modal -->
+            <div class="modal fade" id="cartProductModal{{ item.product.id }}" tabindex="-1" aria-labelledby="cartProductModalLabel{{ item.product.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius: 1rem;">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="cartProductModalLabel{{ item.product.id }}">{{ item.product.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    {% if item.product.image %}
+                      <img src="{{ item.product.image.url }}" class="img-fluid mb-3" alt="{{ item.product.name }}">
+                    {% endif %}
+                    <p><strong>Price:</strong> ₹{{ item.product.price }}</p>
+                    <p><strong>Quantity:</strong> {{ item.quantity }}</p>
+                    <p><strong>Description:</strong> {{ item.product.description }}</p>
+                    <p><strong>Location:</strong> {{ item.product.location }}</p>
+                    <p><strong>Condition:</strong> {{ item.product.condition }}</p>
+                    <p><strong>Seller Contact:</strong> {{ item.product.contact }}</p>
+                    <p><strong>Tags:</strong> {{ item.product.tags }}</p>
+                  </div>
+                  <div class="modal-footer d-flex justify-content-between">
+                    <form action="{% url 'remove_from_cart' item.product.id %}" method="post" style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger">Remove from Cart</button>
+                    </form>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            {% if items %}
+            <tr>
+              <td colspan="4" class="text-end fw-bold">
+                Total Amount: ₹ {{ cart_total }}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted">Your cart is empty.</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pay Button -->
+    {% if items %}
+    <div class="text-end mb-4">
+      <button class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#paymentModal">Pay</button>
+    </div>
+    {% endif %}
+
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 1rem;">
+          <div class="modal-header">
+            <h5 class="modal-title" id="paymentModalLabel">Choose Payment Method</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Payment Section -->
+            <div class="card payment-card shadow border-0 mb-0">
+              <div class="card-body">
+                <!-- Payment Tabs -->
+                <ul class="nav nav-tabs mb-3" id="paymentTabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="card-tab" data-bs-toggle="tab" data-bs-target="#card" type="button" role="tab">💳 Card</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="upi-tab" data-bs-toggle="tab" data-bs-target="#upi" type="button" role="tab">📱 UPI</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="cod-tab" data-bs-toggle="tab" data-bs-target="#cod" type="button" role="tab">💵 Pay at Pickup</button>
+                  </li>
+                </ul>
+                <!-- Payment Tab Contents -->
+                <div class="tab-content mt-3" id="paymentTabsContent">
+                  <!-- Card Payment Form -->
+                  <div class="tab-pane fade show active" id="card" role="tabpanel">
+                    <form>
+                      <div class="mb-3">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" class="form-control" required>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-control" required>
+                      </div>
+                      <div class="row mb-3">
+                        <div class="col">
+                          <label class="form-label">Expiry Date</label>
+                          <input type="text" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="col">
+                          <label class="form-label">CVV</label>
+                          <input type="password" class="form-control" required>
+                        </div>
+                      </div>
+                      <button type="submit" class="btn btn-success w-100">Pay with Card</button>
+                    </form>
+                  </div>
+                  <!-- UPI Payment Form -->
+                  <div class="tab-pane fade" id="upi" role="tabpanel">
+                    <form>
+                      <div class="mb-3">
+                        <label class="form-label">Your UPI ID</label>
+                        <input type="text" class="form-control" placeholder="yourname@upi" required>
+                      </div>
+                      <button type="submit" class="btn btn-success w-100">Pay via UPI</button>
+                    </form>
+                  </div>
+                  <!-- Cash on Delivery (Pay at Pickup) -->
+                  <div class="tab-pane fade" id="cod" role="tabpanel">
+                    <p class="text-muted">You can pay cash or scan UPI at the time of item pickup.</p>
+                    <button class="btn btn-success w-100">Confirm Order</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- End Payment Section -->
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Payment Modal -->
+  </div>
+
+  <!-- Footer Section -->
+  <footer class="bg-dark text-white pt-5 pb-3 mt-5">
+    <div class="container">
+      <div class="row">
+        <!-- About -->
+        <div class="col-md-4">
+          <h5>About Accd Bazaar</h5>
+          <p>Accd Bazaar is a sustainable marketplace where users can buy, sell, swap, and donate pre-owned goods, making a positive impact on the environment and community.</p>
+        </div>
+        <!-- Quick Links -->
+        <div class="col-md-4">
+          <h5>Quick Links</h5>
+          <ul class="list-unstyled">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+            <li><a href="#" class="footer-link">Help / FAQ</a></li>
+            <li><a href="#" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <!-- Social Links -->
+        <div class="col-md-4">
+          <h5>Follow Us</h5>
+          <a href="#" class="footer-link me-2"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="footer-link me-2"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="footer-link"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="text-center pt-3">
+        <p>&copy; 2025 Accd Bazaar. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

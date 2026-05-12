@@ -1,0 +1,11 @@
+{% for msg in chat_messages %}
+  <div class="chat-message {% if msg.sender == user %}me{% else %}other{% endif %}">
+    <div class="chat-bubble">
+      <strong>{% if msg.sender == user %}You{% else %}{{ msg.sender.first_name|default:msg.sender.username }}{% endif %}:</strong>
+      {{ msg.content }}
+    </div>
+    <div class="chat-meta">{{ msg.sent_at|date:"M d, H:i" }}</div>
+  </div>
+{% empty %}
+  <div class="text-center text-muted">No messages yet. Start the conversation!</div>
+{% endfor %}
